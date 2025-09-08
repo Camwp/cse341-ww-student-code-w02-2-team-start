@@ -1,0 +1,517 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Temples API",
+    "description": "Swagger docs for the temples endpoints (requires apiKey header for reads).",
+    "version": "1.0.0"
+  },
+  "host": "localhost:8080",
+  "basePath": "/",
+  "tags": [
+    {
+      "name": "Temples",
+      "description": "Temple endpoints"
+    }
+  ],
+  "schemes": [
+    "http"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "apiKey"
+    }
+  },
+  "paths": {
+    "/temples/": {
+      "get": {
+        "tags": [
+          "Temples"
+        ],
+        "summary": "List all temples",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Temples"
+        ],
+        "summary": "Create a temple",
+        "description": "",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TempleCreate"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/Temple"
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/temples/search": {
+      "get": {
+        "tags": [
+          "Temples"
+        ],
+        "summary": "Search temples",
+        "description": "",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "integer",
+            "default": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "type": "integer",
+            "default": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "number",
+                  "example": 1
+                },
+                "pageSize": {
+                  "type": "number",
+                  "example": 25
+                },
+                "total": {
+                  "type": "number",
+                  "example": 100
+                },
+                "results": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Temple"
+                  }
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/temples/stats": {
+      "get": {
+        "tags": [
+          "Temples"
+        ],
+        "summary": "Aggregate temple statistics",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TempleStats"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/temples/random": {
+      "get": {
+        "tags": [
+          "Temples"
+        ],
+        "summary": "Return a random temple",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Temple"
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/temples/bulk": {
+      "post": {
+        "tags": [
+          "Temples"
+        ],
+        "summary": "Bulk insert temples",
+        "description": "",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TempleBulkInput"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TempleBulkResult"
+            }
+          },
+          "207": {
+            "description": "Multi-Status"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/temples/countries": {
+      "get": {
+        "tags": [
+          "Temples"
+        ],
+        "summary": "List distinct countries with temples",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CountriesList"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/temples/{temple_id}/dedication": {
+      "put": {
+        "tags": [
+          "Temples"
+        ],
+        "summary": "Update only the dedication date",
+        "description": "",
+        "parameters": [
+          {
+            "name": "temple_id",
+            "in": "path",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "dedicated": {
+                  "type": "string",
+                  "example": "YYYY-MM-DD"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Temple"
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/temples/{temple_id}": {
+      "get": {
+        "tags": [
+          "Temples"
+        ],
+        "summary": "Get a single temple by temple_id",
+        "description": "",
+        "parameters": [
+          {
+            "name": "temple_id",
+            "in": "path",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Temple"
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "Temple": {
+      "type": "object",
+      "properties": {
+        "temple_id": {
+          "type": "number",
+          "example": 1
+        },
+        "name": {
+          "type": "string",
+          "example": "Sacramento California Temple"
+        },
+        "location": {
+          "type": "string",
+          "example": "Folsom, CA, USA"
+        },
+        "dedicated": {
+          "type": "string",
+          "example": "2006-09-03"
+        },
+        "additionalInfo": {
+          "type": "boolean",
+          "example": true
+        }
+      }
+    },
+    "TempleCreate": {
+      "type": "object",
+      "properties": {
+        "temple_id": {
+          "type": "number",
+          "example": 123
+        },
+        "name": {
+          "type": "string",
+          "example": "New Temple"
+        },
+        "description": {
+          "type": "string",
+          "example": "Optional text"
+        },
+        "location": {
+          "type": "string",
+          "example": "City, Country"
+        },
+        "dedicated": {
+          "type": "string",
+          "example": "YYYY-MM-DD"
+        },
+        "additionalInfo": {
+          "type": "boolean",
+          "example": false
+        }
+      }
+    },
+    "TempleStatusUpdate": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "example": "Announced"
+        }
+      }
+    },
+    "TempleBulkInput": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TempleCreate"
+          }
+        }
+      }
+    },
+    "TempleBulkResult": {
+      "type": "object",
+      "properties": {
+        "inserted": {
+          "type": "number",
+          "example": 2
+        },
+        "failed": {
+          "type": "number",
+          "example": 0
+        },
+        "errors": {
+          "type": "array",
+          "example": [],
+          "items": {}
+        }
+      }
+    },
+    "TempleStats": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "number",
+          "example": 335
+        },
+        "byStatus": {
+          "type": "object",
+          "properties": {
+            "Announced": {
+              "type": "number",
+              "example": 50
+            },
+            "Under Construction": {
+              "type": "number",
+              "example": 70
+            },
+            "Dedicated": {
+              "type": "number",
+              "example": 215
+            }
+          }
+        },
+        "byCountryTop": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "country": {
+                "type": "string",
+                "example": "Brazil"
+              },
+              "count": {
+                "type": "number",
+                "example": 20
+              }
+            }
+          }
+        }
+      }
+    },
+    "CountriesList": {
+      "type": "array",
+      "example": [
+        "USA",
+        "Brazil",
+        "Mexico"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "example": "Something went wrong"
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ]
+}
